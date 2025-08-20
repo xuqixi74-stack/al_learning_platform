@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="jumbotron bg-light p-5 rounded mb-4">
+    <h1 class="display-4">🎯 AI算法学习平台</h1>
+    <p class="lead">选择你想学习的人工智能算法，查看算法原理图、逻辑流程图，并获取可运行的代码模板</p>
+    <hr class="my-4">
+    <p>点击下面的算法按钮开始你的AI学习之旅！</p>
+</div>
+
+<div class="row">
+    {% for algorithm_id, algorithm in algorithms.items() %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card algorithm-card h-100">
+            <div class="card-body text-center">
+                <h5 class="card-title">{{ algorithm.title }}</h5>
+                <p class="card-text">{{ algorithm.description }}</p>
+                <a href="{{ url_for('algorithm_detail', algorithm_id=algorithm_id) }}" 
+                   class="btn algorithm-btn">
+                    开始学习 →
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>📚 平台功能介绍</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <h6>🔍 算法可视化</h6>
+                            <p>提供算法原理示意图和逻辑流程图，直观理解算法工作原理</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <h6>💻 代码模板</h6>
+                            <p>提供完整的可运行代码模板，包含数据处理、模型训练和结果可视化</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <h6>📤 文件上传</h6>
+                            <p>支持上传你的运行结果、代码文件或相关文档进行保存和分享</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
