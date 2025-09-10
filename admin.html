@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>管理员面板</h2>
+    
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>用户名</th>
+                <th>角色</th>
+                <th>状态</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+                <tr>
+                    <td>{{ user[1] }}</td>
+                    <td>{{ user[3] }}</td>
+                    <td>
+                        {% if user[4] %}
+                            <span class="badge bg-success">正常</span>
+                        {% else %}
+                            <span class="badge bg-danger">已禁用</span>
+                            {% if user[5] %}
+                                <small class="text-muted">(至 {{ user[5] }})</small>
+                            {% else %}
+                                <small class="text-muted">(永久)</small>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if not user[4] %}
+                            <form action="{{ url_for('unban_user') }}" method="post" style="display: inline;">
+                                <input type="hidden" name="user_id" value="{{ user[0] }}">
+                                <button type="submit" class="btn btn-sm btn-success">解禁</button>
+                            </form>
+                        {% else %}
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    禁用
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><button class="dropdown-item" onclick="banUser('{{ user[0] }}', '1h')">1小时</button></li>
+                                    <li><button class="dropdown-item" onclick="banUser('{{ user[0] }}', '2d')">2天</button></li>
+                                    <li><button class="dropdown-item" onclick="banUser('{{ user[0] }}', '7d')">7天</button></li>
+                                    <li><button class="dropdown-item" onclick="banUser('{{ user[0] }}', '1m')">1个月</button></li>
+                                    <li><button class="dropdown-item" onclick="banUser('{{ user[0] }}', 'forever')">永久</button></li>
+                                </ul>
+                            </div>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+function banUser(userId, duration) {
+    fetch('/ban_user', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `user_id=${userId}&duration=${duration}`
+    }).then(response => {
+        if (response.ok) {
+            window.location.reload();
+        }
+    });
+}
+</script>
+{% endblock %}

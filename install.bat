@@ -1,0 +1,9 @@
+@echo off
+echo 正在创建AI学习平台...
+python -m venv ai_platform_env
+echo 激活虚拟环境...
+call ai_platform_env\Scripts\activate
+echo 安装依赖包...
+pip install -r requirements.txt
+echo 安装完成！
+pause

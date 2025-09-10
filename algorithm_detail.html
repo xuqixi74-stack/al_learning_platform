@@ -18,74 +18,67 @@
     </div>
 </div>
 
-<!-- 算法示意图和流程图 -->
+<!-- 算法示意图 -->
+{% if algorithm.diagram_exists %}
 <div class="row mb-4">
     <div class="col-md-6">
         <div class="card">
             <div class="card-header">
                 <h5>📊 算法示意图</h5>
             </div>
-            <div class="card-body">
-                <div class="diagram-container text-center">
-                    <!-- 这里可以放置算法示意图 -->
-                    <div class="p-5 bg-light border rounded">
-                        <h6>{{ algorithm.title }} 示意图</h6>
-                        <p class="text-muted">
-                            <i>（此处显示算法的可视化示意图）</i><br>
-                            图片路径: {{ url_for('static', filename='images/' + algorithm.diagram) }}
-                        </p>
-                        <div class="mt-3">
-                            {% if algorithm.diagram_exists %}
-                                <img src="{{ url_for('static', filename='images/' + algorithm.diagram) }}" alt="{{ algorithm.title }} 示意图" class="img-fluid">
-                            {% else %}
-                            <div class="d-flex flex-column justify-content-center align-items-center" 
-                                 style="height: 200px; background-color: #f8f9fa;">
-                                <i class="fas fa-image fa-3x text-muted mb-2"></i>
-                                <span class="text-muted">示意图加载失败</span>
-                                <small class="text-danger mt-2">图片路径: static/images/{{ algorithm.diagram }}</small>
-                            </div>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
+            <div class="card-body text-center">
+                <img src="{{ url_for('static', filename='images/' + algorithm.diagram) }}" alt="{{ algorithm.title }} 示意图" class="img-fluid">
             </div>
         </div>
     </div>
-    
+{% endif %}
+
+<!-- 算法流程图 -->
+{% if algorithm.flow_exists %}
     <div class="col-md-6">
         <div class="card">
             <div class="card-header">
                 <h5>🔄 算法流程图</h5>
             </div>
-            <div class="card-body">
-                <div class="diagram-container text-center">
-                    <!-- 这里可以放置算法流程图 -->
-                    <div class="p-5 bg-light border rounded">
-                        <h6>{{ algorithm.title }} 流程图</h6>
-                        <p class="text-muted">
-                            <i>（此处显示算法的逻辑流程图）</i><br>
-                            图片路径: static/images/{{ algorithm.logic_flow }}
-                        </p>
-                        <div class="mt-3">
-                            {% if algorithm.logic_flow_exists %}
-                                <img src="{{ url_for('static', filename='images/' + algorithm.logic_flow) }}" alt="{{ algorithm.title }} 流程图" class="img-fluid">
-                            {% else %}
-                            <div class="d-flex flex-column justify-content-center align-items-center" 
-                                 style="height: 200px; background-color: #f8f9fa;">
-                                <i class="fas fa-image fa-3x text-muted mb-2"></i>
-                                <span class="text-muted">示意图加载失败</span>
-                                <small class="text-danger mt-2">图片路径: static/images/{{ algorithm.logic_flow }}</small>
-                            </div>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
+            <div class="card-body text-center">
+                <img src="{{ url_for('static', filename='images/' + algorithm.logic_flow) }}" alt="{{ algorithm.title }} 流程图" class="img-fluid">
             </div>
         </div>
     </div>
 </div>
+{% endif %}
+
+<!-- 算法解释 -->
+{% if algorithm.explanation or algorithm.explanation_files %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>📝 算法解释</h5>
+            </div>
+            <div class="card-body">
+                {% if algorithm.explanation %}
+                    <pre style="white-space: pre-wrap;">{{ algorithm.explanation | safe }}</pre>
+                {% endif %}
+                {% if algorithm.explanation_files %}
+                    <ul>
+                        {% for file in algorithm.explanation_files %}
+                            <li>
+                                <a href="{{ url_for('static', filename='explanations/' ~ file) }}" target="_blank">
+                                    下载/预览: {{ file }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
 
 <!-- 代码模板 -->
+{% if algorithm.template_code %}
 <div class="row mb-4">
     <div class="col-12">
         <div class="card">
@@ -107,8 +100,10 @@
         </div>
     </div>
 </div>
+{% endif %}
 
 <!-- 文件上传区域 -->
+{% if current_user.is_authenticated %}
 <div class="row mb-4">
     <div class="col-12">
         <div class="card">
@@ -136,6 +131,11 @@
         </div>
     </div>
 </div>
+{% else %}
+<div class="alert alert-warning">
+    请<a href="#" data-bs-toggle="modal" data-bs-target="#loginModal">登录</a>后上传文件
+</div>
+{% endif %}
 
 <!-- 使用说明 -->
 <div class="row mb-4">

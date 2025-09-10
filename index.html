@@ -19,10 +19,28 @@
                    class="btn algorithm-btn">
                     开始学习 →
                 </a>
+                {% if algorithm_id.startswith('custom_') %}
+                <form action="{{ url_for('delete_algorithm', algorithm_id=algorithm_id) }}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-danger mt-2" onclick="return confirm('确定要删除该自定义算法吗？')">删除</button>
+                </form>
+                {% endif %}
             </div>
         </div>
     </div>
     {% endfor %}
+
+    <!-- 新增算法卡片 -->
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card algorithm-card h-100 d-flex align-items-center justify-content-center" style="cursor:pointer;" data-bs-toggle="modal" data-bs-target="#addAlgorithmModal">
+            <div class="card-body text-center">
+                <h5 class="card-title text-success"><strong>+</strong> 添加新算法</h5>
+                <p class="card-text text-muted">自定义你的AI算法，上传相关文件和说明</p>
+                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addAlgorithmModal">
+                    添加新算法
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <div class="row mt-5">
@@ -56,4 +74,192 @@
         </div>
     </div>
 </div>
+
+<!-- 更新日志按钮 -->
+<div class="d-flex justify-content-end mb-3">
+    <button class="btn btn-info me-2" data-bs-toggle="modal" data-bs-target="#updateLogModal">
+        📝 更新日志
+    </button>
+</div>
+
+<!-- 更新日志弹窗 -->
+<div class="modal fade" id="updateLogModal" tabindex="-1" aria-labelledby="updateLogModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="updateLogModalLabel">平台更新日志</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        {% if update_log %}
+          <ul class="list-group">
+            {% for log in update_log %}
+              <li class="list-group-item">
+                <strong>{{ log.date }}</strong><br>
+                <span>{{ log.content }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted">暂无更新日志</p>
+        {% endif %}
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>📂 已上传文件展示</h5>
+            </div>
+            <div class="card-body">
+                {% if uploaded_files %}
+                    <ul>
+    {% for algorithm_id, files in uploaded_files.items() %}
+        <li>
+            <strong>{{ algorithms[algorithm_id].title if algorithms[algorithm_id] else algorithm_id }}</strong>:
+            <ul>
+                {% for file in files %}
+                    <li class="d-flex align-items-center">
+                        <a href="{{ url_for('static', filename='uploads/' ~ algorithm_id ~ '/' ~ file) }}" target="_blank">{{ file }}</a>
+                        <form action="{{ url_for('delete_file', algorithm_id=algorithm_id, filename=file) }}" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-danger ms-2" onclick="return confirm('确定要删除该文件吗？')">删除</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        </li>
+    {% endfor %}
+</ul>
+                {% else %}
+                    <p class="text-muted">暂无用户上传文件</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 添加算法弹窗 -->
+<div class="modal fade" id="addAlgorithmModal" tabindex="-1" aria-labelledby="addAlgorithmModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" action="{{ url_for('add_algorithm') }}" method="post" enctype="multipart/form-data">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addAlgorithmModalLabel">添加新算法</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-2">
+          <label class="form-label">算法名称</label>
+          <input type="text" class="form-control" name="title" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">算法简介</label>
+          <textarea class="form-control" name="description" required></textarea>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">算法解释（可上传文件）</label>
+          <textarea class="form-control" name="explanation"></textarea>
+          <input type="file" class="form-control mt-2" name="explanation_file" accept=".txt,.pdf,.docx,.png,.jpg,.jpeg">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">代码模板（可上传文件）</label>
+          <textarea class="form-control" name="template_code"></textarea>
+          <input type="file" class="form-control mt-2" name="template_file" accept=".py,.ipynb,.txt,.pdf">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">算法图片（可上传文件）</label>
+          <input type="file" class="form-control" name="diagram_file" accept=".png,.jpg,.jpeg">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">流程图图片（可上传文件）</label>
+          <input type="file" class="form-control" name="flow_file" accept=".png,.jpg,.jpeg">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" class="btn btn-primary">提交</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if show_notice %}
+<!-- 用户需知弹窗 -->
+<div class="modal fade" id="userNoticeModal" tabindex="-1" aria-labelledby="userNoticeModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="userNoticeModalLabel">用户需知及禁止传播守则</h5>
+      </div>
+      <div class="modal-body" style="max-height:60vh;overflow-y:auto;">
+        <pre style="white-space: pre-wrap;">{{ user_notice }}</pre>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-success" id="agreeNoticeBtn">我同意</button>
+        <button type="button" class="btn btn-danger" id="refuseNoticeBtn">我拒绝</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var noticeModal = new bootstrap.Modal(document.getElementById('userNoticeModal'));
+    noticeModal.show();
+
+    document.getElementById('agreeNoticeBtn').onclick = function() {
+        fetch('/user_notice_action', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: 'action=agree'
+        }).then(res => res.json()).then(data => {
+            if(data.status === 'ok') {
+                noticeModal.hide();
+                // 弹出登录弹窗
+                var loginModalEl = document.getElementById('loginModal');
+                if (loginModalEl) {
+                    var loginModal = new bootstrap.Modal(loginModalEl);
+                    loginModal.show();
+                }
+            }
+        });
+    };
+    document.getElementById('refuseNoticeBtn').onclick = function() {
+        fetch('/user_notice_action', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: 'action=refuse'
+        }).then(res => res.json()).then(data => {
+            if(data.status === 'refused') {
+                noticeModal.hide();
+                document.body.innerHTML = '<div class="container mt-5"><div class="alert alert-danger text-center"><h4>您已拒绝用户需知，平台服务已停止。</h4></div></div>';
+            }
+        });
+    };
+
+    // 登录表单提交
+    var loginForm = document.getElementById('loginForm');
+    if (loginForm) {
+        loginForm.onsubmit = function(e) {
+            e.preventDefault();
+            fetch('/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: new URLSearchParams(new FormData(loginForm))
+            }).then(res => res.json()).then(data => {
+                if(data.status === 'ok') {
+                    location.reload();
+                } else {
+                    alert(data.msg || '登录失败');
+                }
+            });
+        };
+    }
+});
+</script>
+{% endif %}
+
 {% endblock %}
